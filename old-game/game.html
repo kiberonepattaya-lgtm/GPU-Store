@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="GPU Drift 3D — дрифт-игра с гаражом: соберите свою машину, в том числе летающую.">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171a20'/%3E%3Crect x='8' y='20' width='48' height='26' rx='5' fill='%23ffffff'/%3E%3Ccircle cx='24' cy='33' r='8' fill='%23171a20'/%3E%3Ccircle cx='42' cy='33' r='8' fill='%23171a20'/%3E%3C/svg%3E">
+  <title>GPU Drift — игра</title>
+  <link rel="stylesheet" href="game.css?v=1">
+</head>
+<body>
+  <canvas id="stage" aria-label="Игровое поле"></canvas>
+  <div class="cockpit" id="cockpit" hidden aria-hidden="true"><i class="cockpit__top"></i><i class="cockpit__pillar cockpit__pillar--l"></i><i class="cockpit__pillar cockpit__pillar--r"></i><i class="cockpit__dash"></i></div>
+
+  <div class="hud" id="hud">
+    <div class="hud__left">
+      <a class="hud__back" href="index.html">← В магазин</a>
+      <b id="hudName">Моя тачка</b>
+      <span id="hudMode" class="pill">Земля</span>
+    </div>
+    <div class="hud__center">
+      <div class="hud__combo" id="hudCombo" hidden></div>
+    </div>
+    <div class="hud__right">
+      <button type="button" id="btnTime" title="Время суток: закат, день, ночь" aria-label="Время суток">🌅</button>
+      <button type="button" id="btnAccount" title="Аккаунт и таблица рекордов">👤 <span id="accountLabel">Войти</span></button>
+      <button type="button" id="btnMute" aria-label="Звук" title="Звук">🔊</button>
+      <button type="button" id="btnGarage" title="Гараж (G)">🔧 Гараж</button>
+    </div>
+    <div class="hud__stats">
+      <div><small>Скорость</small><b id="hudSpeed">0</b> <small>км/ч</small></div>
+      <div><small>Очки</small><b id="hudScore">0</b></div>
+      <div><small>Рекорд</small><b id="hudBest">0</b></div>
+      <div class="nitro"><small>Нитро</small><i><u id="hudNitro"></u></i></div>
+    </div>
+    <div class="hud__plane" id="hudPlaneBox">
+      <canvas id="pfd" width="300" height="190" aria-label="Пилотажный дисплей"></canvas>
+      <div><small>Скорость</small><b id="hpIas">0</b> <small>км/ч</small></div>
+      <div><small>Высота</small><b id="hpAlt">0</b> <small>м</small></div>
+      <div><small>Верт. скорость</small><b id="hpVs">0</b> <small>м/с</small></div>
+      <div><small>Курс</small><b id="hpHdg">090°</b></div>
+      <div><small>Тяга</small><b id="hpThr">0%</b></div>
+      <div><small>Закрылки</small><b id="hpFlaps">0</b></div>
+      <div><small>Шасси</small><b id="hpGear">выпущено</b></div>
+      <div><small>Очки</small><b id="hpScore">0</b></div>
+      <div><small>Топливо</small><b id="hpFuel">0</b></div>
+      <div><small>Автопилот</small><b id="hpAp">выкл (P)</b></div>
+    </div>
+    <p class="hud__help" id="hudHelp">W/S — газ и тормоз · A/D — руль · <b>Пробел</b> — ручник (дрифт) · <b>Shift</b> — нитро · <b>E</b> — взлёт/посадка · R — сброс · G — гараж</p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Гараж -->
+  <aside class="garage" id="garage" aria-label="Гараж">
+    <h2>🔧 Гараж</h2>
+    <canvas id="preview" width="320" height="190" aria-label="Предпросмотр машины"></canvas>
+
+    <div class="presets" role="group" aria-label="Готовые машины">
+      <button type="button" data-preset="drift">🏁 Дрифт-кар</button>
+      <button type="button" data-preset="tesla">⚡ Летающая «Тесла»</button>
+      <button type="button" data-preset="pickup">🛻 Пикап</button>
+      <button type="button" data-preset="cyber">🔺 Кибертрак</button>
+      <button type="button" data-preset="a320">✈️ Airbus A320</button>
+      <button type="button" data-preset="b737">✈️ Boeing 737</button>
+      <button type="button" data-preset="cessna">🛩 Cessna 172</button>
+      <button type="button" data-preset="fighter">🚀 Истребитель</button>
+      <button type="button" id="btnRandom">🎲 Случайная</button>
+    </div>
+
+    <label class="row"><span>Транспорт</span>
+      <select id="f_vehicle">
+        <option value="car">Машина</option>
+        <option value="plane">Самолёт</option>
+      </select>
+    </label>
+    <label class="row"><span>Название</span><input type="text" id="f_name" maxlength="24"></label>
+
+    <div id="carFields">
+    <label class="row"><span>Кузов</span>
+      <select id="f_body">
+        <option value="sedan">Седан</option>
+        <option value="sport">Спорткар</option>
+        <option value="pickup">Пикап</option>
+        <option value="electro">Электрокар</option>
+        <option value="cyber">Кибертрак</option>
+      </select>
+    </label>
+    <div class="row row--colors">
+      <label><span>Цвет кузова</span><input type="color" id="f_color"></label>
+      <label><span>Диски</span><input type="color" id="f_wheelColor"></label>
+      <label><span>Неон</span><input type="color" id="f_neonColor"></label>
+    </div>
+    <label class="row"><span>Спойлер</span>
+      <select id="f_spoiler">
+        <option value="none">Нет</option>
+        <option value="low">Низкий</option>
+        <option value="wing">Крыло</option>
+      </select>
+    </label>
+    <label class="row"><span>Размер колёс <output id="o_wheelSize"></output></span><input type="range" id="f_wheelSize" min="0.8" max="1.3" step="0.05"></label>
+    <label class="row"><span>Мощность <output id="o_power"></output></span><input type="range" id="f_power" min="1" max="10" step="1"></label>
+    <label class="row"><span>Сцепление <output id="o_grip"></output></span><input type="range" id="f_grip" min="1" max="10" step="1"></label>
+    <label class="row"><span>Склонность к заносу <output id="o_slide"></output></span><input type="range" id="f_slide" min="1" max="10" step="1"></label>
+    <label class="check"><input type="checkbox" id="f_neon"> Неоновая подсветка</label>
+    <label class="check"><input type="checkbox" id="f_fly"> Модуль полёта (взлёт на клавишу E)</label>
+    </div>
+
+    <div id="planeFields" hidden>
+      <label class="row"><span>Самолёт</span>
+        <select id="f_plane">
+          <option value="a320">Airbus A320</option>
+          <option value="b737">Boeing 737-800</option>
+          <option value="cessna">Cessna 172</option>
+          <option value="fighter">Истребитель</option>
+        </select>
+      </label>
+      <div class="row row--colors">
+        <label><span>Ливрея</span><input type="color" id="f_livery"></label>
+        <label><span>Хвост</span><input type="color" id="f_tail"></label>
+      </div>
+      <label class="row"><span>Авиакомпания (надпись на борту)</span><input type="text" id="f_airline" maxlength="14"></label>
+      <p class="garage__note">Взлёт: закрылки 2 (клавиша F), Shift — полная тяга, на 270 км/ч потяните S. После отрыва уберите шасси (X). Airbus сам держит траекторию и не даёт сорваться, остальные самолёты могут свалиться в штопор.</p>
+    </div>
+
+    <button type="button" class="go" id="btnGo">Ехать! ▶</button>
+    <p class="garage__note">Машина сохраняется в этом браузере. Летать можно только с модулем полёта: пролетайте сквозь кольца в небе за очки.</p>
+  </aside>
+
+  <!-- Кнопки для телефона -->
+  <div class="touch" id="touch" hidden>
+    <div class="touch__side">
+      <button type="button" data-k="left" aria-label="Влево">◀</button>
+      <button type="button" data-k="right" aria-label="Вправо">▶</button>
+    </div>
+    <div class="touch__side touch__side--r">
+      <button type="button" data-k="hb">Дрифт</button>
+      <button type="button" data-k="boost">Нитро</button>
+      <button type="button" data-k="fly">Полёт</button>
+      <button type="button" data-k="down">Тормоз</button>
+      <button type="button" data-k="up" class="touch__gas">Газ</button>
+    </div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="world.js?v=2"></script>
+  <script src="plane.js?v=3"></script>
+  <script src="game.js?v=6"></script>
+  <script src="gameauth.js?v=1"></script>
+</body>
+</html>

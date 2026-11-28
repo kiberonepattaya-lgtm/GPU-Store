@@ -1,0 +1,7 @@
+﻿{
+  "name": "gpu-store",
+  "private": true,
+  "scripts": {
+    "start": "bun server.ts"
+  }
+}

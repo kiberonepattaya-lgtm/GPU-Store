@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Атомный рубеж — 3D-песочница из блоков: добывайте уран, стройте центрифугу и реактор, берегитесь радиации.">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5c518'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23111'/%3E%3Cpath d='M32 32 L22 14.7 A20 20 0 0 1 42 14.7 Z M32 32 L52 32 A20 20 0 0 1 42 49.3 Z M32 32 L22 49.3 A20 20 0 0 1 12 32 Z' fill='%23111'/%3E%3C/svg%3E">
+  <title>Атомный рубеж — игра</title>
+  <link rel="stylesheet" href="game.css?v=2">
+</head>
+<body>
+  <canvas id="stage" aria-label="Игровой мир"></canvas>
+
+  <div class="fx fx--vignette" id="vignette"></div>
+  <div class="fx fx--water" id="waterFx"></div>
+  <div class="fx fx--hurt" id="hurtFx"></div>
+  <div class="fx fx--flash" id="flashFx"></div>
+
+  <div class="hud" id="hud">
+    <div class="hud__top">
+      <a class="hud__back" href="index.html">← В магазин</a>
+      <b class="hud__title">☢ Атомный рубеж</b>
+      <span class="hud__info" id="hudInfo"></span>
+    </div>
+    <div class="crosshair" aria-hidden="true"></div>
+    <div class="minebar" id="mineBar" hidden><i id="mineFill"></i></div>
+    <div class="target" id="targetInfo"></div>
+    <div class="countdown" id="countdown" hidden></div>
+    <div class="itemname" id="itemName"></div>
+    <div class="stats">
+      <div class="bar bar--hp"><span>Здоровье</span><i><u id="hpFill"></u></i><b id="hpText">20</b></div>
+      <div class="bar bar--dose"><span>Доза</span><i><u id="doseFill"></u></i><b id="doseText">0 рад</b></div>
+      <div class="geiger" id="geigerBox">☢ <b id="rateText">—</b> <small>рад/с</small> <em id="suitText"></em></div>
+    </div>
+    <div class="hotbar" id="hotbar"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Стартовый экран -->
+  <section class="screen" id="startScreen">
+    <div class="card">
+      <h1>☢ Атомный рубеж</h1>
+      <p class="lead">Песочница из блоков в мире после открытия урана. Добывайте руду, плавьте металлы, обогащайте уран в центрифуге, запускайте реактор — и не перегрейте его. Радиация невидима: слушайте счётчик Гейгера.</p>
+      <div class="btns">
+        <button type="button" class="primary" id="btnPlay">Играть</button>
+        <button type="button" id="btnNew">Новый мир</button>
+      </div>
+      <p class="muted" id="loadInfo">Загрузка…</p>
+      <p class="muted" id="touchNote" hidden>Для игры нужны клавиатура и мышь.</p>
+      <details>
+        <summary>Управление и подсказки</summary>
+        <div class="help">
+          <p><b>WASD</b> — ходьба, <b>Пробел</b> — прыжок / всплыть, <b>Shift</b> — бег, <b>мышь</b> — обзор.</p>
+          <p><b>ЛКМ (удерживать)</b> — добыть блок, <b>ПКМ</b> — поставить блок, открыть машину, поджечь заряд, использовать предмет (антирадин, костюм, ведро). <b>Shift+ПКМ</b> — поставить блок на машину.</p>
+          <p><b>1–9</b> или колесо — выбор слота, <b>E</b> — инвентарь и создание предметов, <b>M</b> — звук, <b>Esc</b> — пауза.</p>
+          <p><b>Цепочка:</b> бревно → доски → палки → каменная кирка → булыжник → печь → слитки железа и свинца → центрифуга → обогащённый уран → ТВЭЛ → реактор. Отработанный ТВЭЛ в центрифуге даёт плутоний.</p>
+          <p><b>Радиация:</b> урановая руда светится зелёным. Доза копится: от 250 рад — лучевая болезнь, от 500 — теряется здоровье, 1000 — смерть. Защищают костюмы, свинец и бетон, антирадин снижает дозу.</p>
+        </div>
+      </details>
+      <a class="back" href="index.html">← Вернуться в магазин</a>
+    </div>
+  </section>
+
+  <!-- Пауза -->
+  <section class="screen" id="pauseScreen" hidden>
+    <div class="card">
+      <h2>Пауза</h2>
+      <div class="btns">
+        <button type="button" class="primary" id="btnResume">Продолжить</button>
+        <button type="button" id="btnSave">Сохранить мир</button>
+        <button type="button" id="btnNewWorld">Новый мир</button>
+      </div>
+      <div class="settings">
+        <label><span>Дальность прорисовки: <b id="setRdVal">4</b> (меньше — быстрее)</span><input type="range" id="setRd" min="2" max="8" step="1"></label>
+        <label><span>Чувствительность мыши: <b id="setSensVal">1.0</b></span><input type="range" id="setSens" min="0.3" max="3" step="0.1"></label>
+        <label class="check"><input type="checkbox" id="setSound"> Звук (щелчки счётчика, взрывы)</label>
+        <label class="check"><input type="checkbox" id="setCreative"> Творческий режим (бессмертие, все предметы, F — полёт)</label>
+      </div>
+      <details>
+        <summary>Управление</summary>
+        <div class="help">
+          <p><b>WASD</b> — ходьба, <b>Пробел</b> — прыжок, <b>Shift</b> — бег, <b>ЛКМ</b> — добыть, <b>ПКМ</b> — поставить / открыть / использовать, <b>Shift+ПКМ</b> — поставить блок на машину, <b>1–9</b> — слот, <b>E</b> — инвентарь, <b>M</b> — звук, <b>F</b> — полёт (творческий режим, C — вниз).</p>
+          <p>Реактор: положите ТВЭЛы, выведите управляющие стержни ползунком и следите за температурой. Вода в 2 блоках вокруг охлаждает. Атомный заряд взрывается через 12 секунд после поджога — убегайте как можно дальше. После взрыва остаются радиоактивный пепел и заражённая зона.</p>
+          <p>Мир сохраняется в этом браузере автоматически каждую минуту и при паузе.</p>
+        </div>
+      </details>
+      <a class="back" href="index.html">← Вернуться в магазин</a>
+    </div>
+  </section>
+
+  <!-- Смерть -->
+  <section class="screen" id="deathScreen" hidden>
+    <div class="card card--dead">
+      <h2>Вы погибли</h2>
+      <p id="deathCause"></p>
+      <p class="muted">Инвентарь сохранится, доза облучения обнулится.</p>
+      <div class="btns"><button type="button" class="primary" id="btnRespawn">Возродиться</button></div>
+      <a class="back" href="index.html">← Вернуться в магазин</a>
+    </div>
+  </section>
+
+  <!-- Инвентарь, создание предметов, машины -->
+  <section class="screen screen--inv" id="invScreen" hidden>
+    <div class="panel">
+      <div class="panel__left" id="leftPane"></div>
+      <div class="panel__right">
+        <div class="panel__head"><h3 id="invTitle">Инвентарь</h3><button type="button" class="close" id="btnCloseInv" aria-label="Закрыть">✕</button></div>
+        <div class="armor"><span>Защитный костюм:</span><div id="armorSlot"></div></div>
+        <div class="grid" id="invMain"></div>
+        <div class="grid grid--hot" id="invHot"></div>
+        <p class="muted small">ЛКМ — взять/положить, ПКМ — половину/по одному, Shift+ЛКМ — быстро переложить. E или Esc — закрыть.</p>
+      </div>
+    </div>
+  </section>
+  <div class="cursor-item" id="cursorItem" hidden></div>
+  <div class="tip" id="tip" hidden></div>
+
+  <noscript><p class="noscript">Для игры нужен включённый JavaScript.</p></noscript>
+  <script src="three.min.js"></script>
+  <script src="voxel.js?v=1"></script>
+  <script src="nuclear.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>

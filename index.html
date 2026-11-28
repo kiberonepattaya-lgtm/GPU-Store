@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GPU Store — магазин видеокарт NVIDIA, AMD и Intel. Гарантия, быстрая доставка, рассрочка.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GPU Store — магазин видеокарт">
+  <meta property="og:description" content="Видеокарты NVIDIA, AMD и Intel. Гарантия до 4 лет, рассрочка 0%, ИИ-консультант для подбора.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171a20'/%3E%3Crect x='8' y='20' width='48' height='26' rx='5' fill='%23ffffff'/%3E%3Ccircle cx='24' cy='33' r='8' fill='%23171a20'/%3E%3Ccircle cx='42' cy='33' r='8' fill='%23171a20'/%3E%3C/svg%3E">
+  <title>GPU Store — магазин видеокарт</title>
+  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="boom.css?v=1">
+  <script src="theme.js?v=14"></script>
+  <script src="boom.js?v=1"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#top" class="logo">GPU<span>Store</span></a>
+      <nav class="nav" id="nav" aria-label="Основная навигация">
+        <a href="#catalog">Каталог</a>
+        <a href="#advantages">Преимущества</a>
+        <a href="#how">Как купить</a>
+        <a href="#faq">Вопросы</a>
+        <a href="#contacts">Контакты</a>
+        <a href="game.html">🎮 Игра</a>
+        <button class="nav__ai" type="button" data-chat-open>🤖 ИИ-консультант</button>
+      </nav>
+      <button class="account-btn" id="accountBtn" type="button" aria-label="Аккаунт">
+        👤 <span class="account-btn__label" id="accountLabel">Войти</span>
+      </button>
+      <button class="cart-btn" id="cartOpen" type="button" aria-label="Открыть корзину">
+        🛒 <span class="cart-btn__label">Корзина</span>
+        <span class="cart-btn__count" id="cartCount">0</span>
+      </button>
+      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Главный экран: флагман -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <span class="badge">Флагман · в наличии</span>
+          <h1>GIGABYTE GeForce RTX&nbsp;5090 <em>GAMING OC</em> 32G</h1>
+          <p>32&nbsp;ГБ GDDR7, 21&nbsp;760 ядер CUDA и тройная система охлаждения. Максимум для 4K, трассировки лучей и нейросетей.</p>
+          <ul class="hero__chips">
+            <li>2550 МГц Boost</li>
+            <li>512-бит шина</li>
+            <li>PCIe 5.0</li>
+            <li>Гарантия 4 года</li>
+          </ul>
+          <div class="hero__actions">
+            <button class="btn" type="button" data-add="1">Купить за <span id="heroPrice"></span></button>
+            <button class="btn btn--ghost" type="button" data-details="1">Характеристики</button>
+            <button class="btn btn--ghost" type="button" data-chat-open="Подбери мне видеокарту">🤖 Подобрать с ИИ</button>
+          </div>
+        </div>
+        <div class="hero__art" id="heroArt" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Коротко о главном -->
+    <section class="trust" aria-label="Условия покупки">
+      <div class="container trust__inner">
+        <div><b>до 4 лет</b><span>официальная гарантия</span></div>
+        <div><b>0%</b><span>рассрочка до 12 месяцев</span></div>
+        <div><b>14 дней</b><span>на возврат</span></div>
+        <div><b>от 50&nbsp;000&nbsp;₽</b><span>доставка бесплатно</span></div>
+      </div>
+    </section>
+
+    <!-- Каталог -->
+    <section class="container section" id="catalog">
+      <div class="section__head">
+        <h2>Каталог</h2>
+        <span class="section__count" id="resultCount"></span>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Поиск: например, 5070 или Radeon" aria-label="Поиск">
+        <div class="tabs" id="brandTabs" role="tablist">
+          <button class="tab active" type="button" data-brand="all">Все</button>
+          <button class="tab" type="button" data-brand="NVIDIA">NVIDIA</button>
+          <button class="tab" type="button" data-brand="AMD">AMD</button>
+          <button class="tab" type="button" data-brand="Intel">Intel</button>
+        </div>
+        <select id="vram" aria-label="Видеопамять">
+          <option value="0">Любая память</option>
+          <option value="8">от 8 ГБ</option>
+          <option value="12">от 12 ГБ</option>
+          <option value="16">от 16 ГБ</option>
+          <option value="32">32 ГБ</option>
+        </select>
+        <select id="sort" aria-label="Сортировка">
+          <option value="default">Популярные</option>
+          <option value="price-asc">Сначала дешевле</option>
+          <option value="price-desc">Сначала дороже</option>
+          <option value="vram-desc">По объёму памяти</option>
+        </select>
+      </div>
+
+      <div class="grid" id="products"></div>
+      <div class="empty" id="empty" hidden>
+        <p>По вашему запросу ничего не найдено.</p>
+        <button class="btn btn--ghost" type="button" id="resetFilters">Сбросить фильтры</button>
+        <button class="btn" type="button" data-chat-open="Подбери мне видеокарту">🤖 Спросить ИИ</button>
+      </div>
+    </section>
+
+    <!-- Преимущества -->
+    <section class="section section--alt" id="advantages">
+      <div class="container">
+        <h2>Почему выбирают нас</h2>
+        <div class="features">
+          <div class="feature"><span>🛡️</span><h3>Гарантия до 4 лет</h3><p>Официальная гарантия производителя на каждую видеокарту.</p></div>
+          <div class="feature"><span>🚚</span><h3>Быстрая доставка</h3><p>Отправляем в день заказа. Бесплатно от 50&nbsp;000&nbsp;₽.</p></div>
+          <div class="feature"><span>💳</span><h3>Рассрочка 0%</h3><p>До 12 месяцев без переплат и скрытых комиссий.</p></div>
+          <div class="feature"><span>🔬</span><h3>Проверка перед отправкой</h3><p>Каждая карта проходит стресс-тест и осмотр.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Как купить -->
+    <section class="container section" id="how">
+      <h2>Как купить</h2>
+      <ol class="steps">
+        <li><span>1</span><h3>Выберите видеокарту</h3><p>Воспользуйтесь каталогом или спросите ИИ-консультанта — он подберёт карту под бюджет и задачи.</p></li>
+        <li><span>2</span><h3>Войдите и оформите заказ</h3><p>Зарегистрируйтесь за минуту, укажите адрес и способ оплаты. Заказы хранятся в личном кабинете.</p></li>
+        <li><span>3</span><h3>Получите и проверьте</h3><p>Отправляем в день заказа. На возврат — 14 дней, на гарантию — до 4 лет.</p></li>
+      </ol>
+    </section>
+
+    <!-- Вопросы -->
+    <section class="container section" id="faq">
+      <h2>Частые вопросы</h2>
+      <div class="faq">
+        <details>
+          <summary>Какой блок питания нужен для RTX 5090?</summary>
+          <p>Производитель рекомендует не менее 1000&nbsp;Вт и наличие разъёма 12V-2x6 (или переходника из комплекта).</p>
+        </details>
+        <details>
+          <summary>Можно ли вернуть видеокарту?</summary>
+          <p>Да, в течение 14 дней, если сохранены упаковка и товарный вид.</p>
+        </details>
+        <details>
+          <summary>Как быстро придёт заказ?</summary>
+          <p>По городу — на следующий день, по стране — от 2 до 5 дней.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contacts">
+    <div class="container footer__inner">
+      <div>
+        <a href="#top" class="logo">GPU<span>Store</span></a>
+        <p>Видеокарты для игр, работы и ИИ.</p>
+      </div>
+      <div>
+        <p>📞 +7 (000) 000-00-00</p>
+        <p>✉️ info@gpustore.example</p>
+        <p>🕘 Ежедневно с 9:00 до 21:00</p>
+      </div>
+      <p class="footer__copy">© 2026 GPU Store. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <!-- Окно товара -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal__close" type="button" id="modalClose" aria-label="Закрыть">✕</button>
+      <div class="modal__art" id="modalArt"></div>
+      <div class="modal__info">
+        <span class="card__brand" id="modalBrand"></span>
+        <h3 id="modalTitle"></h3>
+        <p class="modal__desc" id="modalDesc"></p>
+        <table class="specs" id="modalSpecs"></table>
+        <p class="modal__credit" id="modalCredit"></p>
+        <div class="modal__buy">
+          <span class="card__price" id="modalPrice"></span>
+          <button class="btn" type="button" id="modalAdd">В корзину</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Корзина -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="cart" id="cart" aria-hidden="true">
+    <div class="cart__head">
+      <h3>Корзина</h3>
+      <button type="button" id="cartClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="cart__items" id="cartItems"></div>
+    <div class="cart__foot">
+      <div class="cart__total"><span>Итого:</span> <b id="cartTotal">0 ₽</b></div>
+      <p class="cart__note" id="cartNote"></p>
+      <button class="btn btn--full" type="button" id="checkout">Оформить заказ</button>
+      <button class="btn btn--ghost btn--full" type="button" id="cartClear">Очистить</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ИИ-консультант -->
+  <button class="chat-fab" id="chatFab" type="button" aria-label="Открыть ИИ-консультанта" aria-expanded="false" aria-controls="chat">
+    <span class="chat-fab__icon">🤖</span>
+    <span class="chat-fab__text">Спросить ИИ</span>
+  </button>
+  <section class="chat" id="chat" role="dialog" aria-label="ИИ-консультант GPU Store" hidden>
+    <header class="chat__head">
+      <span class="chat__avatar" aria-hidden="true">🤖</span>
+      <div class="chat__title">
+        <b>ИИ-консультант</b>
+        <small id="chatStatus"><i class="chat__dot"></i> <span>проверяю подключение ИИ…</span></small>
+      </div>
+      <button type="button" id="chatReset" aria-label="Начать диалог заново" title="Начать заново">↺</button>
+      <button type="button" id="chatClose" aria-label="Закрыть чат">✕</button>
+    </header>
+    <div class="chat__log" id="chatLog" aria-live="polite"></div>
+    <form class="chat__form" id="chatForm" autocomplete="off">
+      <input type="text" id="chatInput" placeholder="Напишите вопрос…" maxlength="300" aria-label="Ваше сообщение">
+      <button class="btn" type="submit" aria-label="Отправить">➤</button>
+    </form>
+  </section>
+
+  <script src="script.js?v=9"></script>
+  <script src="localshop.js?v=2"></script>
+  <script src="shop.js?v=11"></script>
+  <script src="brain.js?v=14"></script>
+  <script src="chat.js?v=14"></script>
+  <script src="fx.js?v=15"></script>
+</body>
+</html>
